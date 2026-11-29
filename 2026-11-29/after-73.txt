@@ -1,0 +1,13 @@
+POST /api/validate/console-toml with:
+[app]
+name = "x"
+subdomain = "x"
+port = 8080
+
+[health]
+paht = "/healthz"
+
+[resources]
+memroy = "2g"
+
+-> this branch: {"valid":true,"error":null,"warnings":["unknown key \"paht\" in [health] ignored","unknown key \"memroy\" in [resources] ignored"],"summary":{"name":"x","subdomain":"x","port":8080,"health":"GET /health, 60s timeout","resources":"512m memory, 1.0 cpus","env_keys":[],"secrets":[]}}
