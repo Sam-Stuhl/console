@@ -40,7 +40,7 @@ function App() {
             {/* the mark alone on a phone, so all four links fit beside it */}
             <span className="sr-only sm:not-sr-only">console</span>
           </NavLink>
-          <nav className="flex min-w-0 items-center gap-3 overflow-x-auto sm:gap-4">
+          <nav className="-my-1 flex min-w-0 items-center gap-3 overflow-x-auto py-1 sm:gap-4">
             <NavLink to="/" end className={navClass}>
               projects
             </NavLink>
