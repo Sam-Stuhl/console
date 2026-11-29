@@ -1,0 +1,4 @@
+PUT /api/credentials/ghcr_token/expiry {"expires_at":"20261231"} -> {"detail":"date must be YYYY-MM-DD"}[400]
+PUT /api/credentials/ghcr_token/expiry {"expires_at":"2026-W48-3"} -> {"detail":"date must be YYYY-MM-DD"}[400]
+PUT /api/credentials/ghcr_token/expiry {"expires_at":"2026-12-31"} -> [204]
+GET /api/credentials -> [{"key":"ghcr_token","label":"GitHub packages token","set":false,"expires_at":"2026-12-31","days_left":32,"state":"ok"},{"key":"cf_api_token
