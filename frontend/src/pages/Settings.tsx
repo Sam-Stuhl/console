@@ -1061,7 +1061,7 @@ function Steps({
       {title && (
         <p className="font-mono text-[11px] uppercase tracking-wide text-muted">{title}</p>
       )}
-      <ol className="flex list-decimal flex-col gap-1 pl-4 font-mono text-xs leading-relaxed text-faint marker:text-muted">
+      <ol className="flex list-decimal flex-col gap-1 pl-6 font-mono text-xs leading-relaxed text-faint marker:text-muted">
         {items.map((item, i) => (
           <li key={i}>{item}</li>
         ))}
