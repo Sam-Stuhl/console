@@ -1,0 +1,3 @@
+live #77, toml check on the issue's file -> warnings: ['unknown key "paht" in [health] ignored', 'unknown key "memroy" in [resources] ignored']
+live #78, 20261231: rejected before any write (the API answers 400)
+live #78, 2026-W48-3: rejected before any write (the API answers 400)
