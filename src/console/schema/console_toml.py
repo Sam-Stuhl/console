@@ -268,6 +268,52 @@ class ConsoleConfig(BaseModel):
         return names
 
 
+def _model_keys(model: type[BaseModel]) -> set[str]:
+    """The keys a section accepts: field names and their TOML aliases."""
+    return {
+        key
+        for name, field in model.model_fields.items()
+        for key in (name, field.alias)
+        if key
+    }
+
+
+def _unknown_nested_keys(data: dict) -> list[str]:
+    """Keys inside a known section that no field reads. Pydantic drops them
+    silently, so a typo would leave the default in place with no sign."""
+    warnings = []
+    for section, model in (
+        ("app", AppSection),
+        ("health", HealthSection),
+        ("resources", ResourcesSection),
+        ("deploy", DeploySection),
+    ):
+        table = data.get(section)
+        if isinstance(table, dict):
+            known = _model_keys(model)
+            warnings += [
+                f'unknown key "{key}" in [{section}] ignored'
+                for key in table
+                if key not in known
+            ]
+    for section, model in (
+        ("volumes", VolumeEntry),
+        ("mounts", MountEntry),
+        ("shares", ShareEntry),
+    ):
+        entries = data.get(section)
+        if isinstance(entries, list):
+            known = _model_keys(model)
+            for number, entry in enumerate(entries, 1):
+                if isinstance(entry, dict):
+                    warnings += [
+                        f'unknown key "{key}" in [[{section}]] entry {number} ignored'
+                        for key in entry
+                        if key not in known
+                    ]
+    return warnings
+
+
 def parse_console_toml(text: str) -> tuple[ConsoleConfig, list[str]]:
     """Parse and validate. Returns (config, warnings). Raises ConfigError
     with a human-readable message on anything that must fail the deploy."""
@@ -292,6 +338,7 @@ def parse_console_toml(text: str) -> tuple[ConsoleConfig, list[str]]:
         if key not in KNOWN_TOP_LEVEL_KEYS
     ]
     known = {key: value for key, value in data.items() if key in KNOWN_TOP_LEVEL_KEYS}
+    warnings += _unknown_nested_keys(known)
 
     try:
         parsed = ConsoleConfig.model_validate(known)
