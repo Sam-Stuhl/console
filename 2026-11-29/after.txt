@@ -1,0 +1,10 @@
+export ->
+QA_MULTI="line1
+line2"
+QA_PEM="-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----"
+QA_QUOTE="say \"hi\""
+
+import -> {"added":["QA_MULTI","QA_PEM","QA_QUOTE"],"updated":[],"skipped":[]}
+QA_PEM stored '-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----' | after copy '-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----' | same: True
+QA_QUOTE stored 'say "hi"' | after copy 'say "hi"' | same: True
+QA_MULTI stored 'line1\nline2' | after copy 'line1\nline2' | same: True
