@@ -121,3 +121,13 @@ async def test_credentials_api(client):
     assert cleared.status_code == 204
     after = {c["key"]: c for c in (await client.get("/api/credentials")).json()}
     assert after[GHCR]["expires_at"] is None
+
+
+async def test_expiry_takes_only_yyyy_mm_dd(client):
+    # fromisoformat also takes the basic and week forms, which the Settings
+    # date input cannot show; "date must be YYYY-MM-DD" has to mean it.
+    for loose in ("20261231", "2026-W48-3", "2026-12-31T00:00", " 2026-12-31"):
+        bad = await client.put(f"/api/credentials/{GHCR}/expiry", json={"expires_at": loose})
+        assert bad.status_code == 400, loose
+    listed = {c["key"]: c for c in (await client.get("/api/credentials")).json()}
+    assert listed[GHCR]["expires_at"] is None

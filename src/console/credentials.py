@@ -73,7 +73,10 @@ async def status(session: AsyncSession, today: date | None = None) -> list[dict]
 
 async def set_expiry(session: AsyncSession, key: str, expires_at: str | None) -> None:
     if expires_at:
-        date.fromisoformat(expires_at)  # validate; raises ValueError on bad input
+        # Exactly YYYY-MM-DD, what the Settings date input sends and can show.
+        # fromisoformat alone also takes "20261231" and "2026-W48-3".
+        if date.fromisoformat(expires_at).isoformat() != expires_at:
+            raise ValueError(f"{expires_at!r} is not YYYY-MM-DD")
         await settings_store.set_value(session, _expiry_key(key), expires_at)
     else:
         await settings_store.delete(session, _expiry_key(key))
