@@ -71,3 +71,34 @@ def test_roundtrip():
     parsed, skipped = parse_dotenv(render_dotenv(original))
     assert parsed == original
     assert skipped == []
+
+
+def test_roundtrip_values_render_escapes():
+    # Copy as .env, then import: quotes, backslashes (a PEM key stored with
+    # literal \n escapes) and real line breaks come back unchanged.
+    original = {
+        "PEM": "-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----",
+        "QUOTE": 'say "hi"',
+        "BACKSLASH": "C:\\path\\",
+        "MULTI": "line1\nline2\n  line3",
+        "AFTER": "plain",
+    }
+    parsed, skipped = parse_dotenv(render_dotenv(original))
+    assert parsed == original
+    assert skipped == []
+
+
+def test_double_quoted_escapes_decode_but_literal_n_stays():
+    pairs, _ = parse_dotenv('A="x\\\\y"\nB="say \\"hi\\""\nC="a\\nb"\n')
+    assert pairs == {"A": "x\\y", "B": 'say "hi"', "C": "a\\nb"}
+
+
+def test_single_quoted_value_stays_literal():
+    pairs, _ = parse_dotenv("A='x\\\\y'\n")
+    assert pairs == {"A": "x\\\\y"}
+
+
+def test_unclosed_quote_is_reported_not_swallowed():
+    pairs, skipped = parse_dotenv('A="never closed\nB=2\n')
+    assert pairs == {"B": "2"}
+    assert skipped == ["line 1: A has an unclosed double quote"]

@@ -10,13 +10,37 @@ from console.schema.console_toml import SECRET_NAME_RE
 _SAFE_VALUE_RE = re.compile(r"^[A-Za-z0-9_@%+=:,./-]*$")
 
 
+def _closing_quote(text: str) -> int:
+    """Index of the first unescaped double quote in text, or -1."""
+    i = 0
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+            continue
+        if text[i] == '"':
+            return i
+        i += 1
+    return -1
+
+
+def _unescape(text: str) -> str:
+    """Undo what render_dotenv escapes inside double quotes: \\\\ and \\".
+    Any other backslash stays literal, so a stored \\n stays two characters."""
+    return re.sub(r'\\([\\"])', r"\1", text)
+
+
 def parse_dotenv(text: str) -> tuple[dict[str, str], list[str]]:
     """Returns (pairs, skipped). Repeated keys: last one wins, like dotenv
-    tooling does. Skipped entries are human-readable line reports."""
+    tooling does. Skipped entries are human-readable line reports. A double
+    quoted value may span lines, which is how render_dotenv writes one."""
     pairs: dict[str, str] = {}
     skipped: list[str] = []
-    for lineno, raw in enumerate(text.splitlines(), 1):
-        line = raw.strip()
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        lineno = i + 1
+        line = lines[i].strip()
+        i += 1
         if not line or line.startswith("#"):
             continue
         if line.startswith("export "):
@@ -27,7 +51,25 @@ def parse_dotenv(text: str) -> tuple[dict[str, str], list[str]]:
             continue
         key = key.strip()
         value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        if value.startswith('"'):
+            # Read up to the closing quote, across lines if need be. The raw
+            # lines keep the inner whitespace a multi-line value was saved with.
+            body = lines[lineno - 1].partition("=")[2].lstrip()[1:]
+            end, j = _closing_quote(body), i
+            while end < 0 and j < len(lines):
+                body += "\n" + lines[j]
+                j += 1
+                end = _closing_quote(body)
+            if end < 0:
+                skipped.append(f"line {lineno}: {key} has an unclosed double quote")
+                continue
+            trailer = body[end + 1 :].strip()
+            if not trailer or trailer.startswith("#"):
+                value = _unescape(body[:end])
+                i = j
+            elif len(value) >= 2 and value[-1] == '"':
+                value = value[1:-1]  # stray inner quotes: take it as written
+        elif len(value) >= 2 and value[0] == value[-1] == "'":
             value = value[1:-1]
         elif " #" in value:
             # Trailing comment on an unquoted value
