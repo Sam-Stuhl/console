@@ -1,0 +1,5 @@
+live console container, render_dotenv then parse_dotenv:
+QA_PEM '-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----' -> '-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----' same: True
+QA_QUOTE 'say "hi"' -> 'say "hi"' same: True
+QA_MULTI 'line1\nline2' -> 'line1\nline2' same: True
+skipped: []
