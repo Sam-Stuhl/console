@@ -1,0 +1,2 @@
+live console serves /assets/index-th3tRKch.js
+the same bundle hash as the build measured in Chrome for PR #80 (steps padded 24 px, '5. ' marker 21.7 px, numbers visible: qa-72-after-desktop.png); it contains 'list-decimal flex-col gap-1 pl-6' and no longer 'pl-4'.
