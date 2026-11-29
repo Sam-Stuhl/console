@@ -25,7 +25,7 @@ function NotFound() {
 }
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return `font-mono text-sm transition-colors duration-150 ${
+  return `shrink-0 whitespace-nowrap font-mono text-xs transition-colors duration-150 sm:text-sm ${
     isActive ? 'text-base-content' : 'text-muted hover:text-base-content'
   }`
 }
@@ -34,12 +34,13 @@ function App() {
   return (
     <div className="min-h-screen bg-base-200 text-base-content">
       <header className="border-b border-base-300">
-        <div className="mx-auto flex h-12 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-12 w-full max-w-6xl items-center gap-4 px-4 sm:gap-6 sm:px-6">
           <NavLink to="/" className="flex items-center gap-2 font-mono text-sm font-medium">
             <ConsoleMark className="size-5 text-primary" />
-            console
+            {/* the mark alone on a phone, so all four links fit beside it */}
+            <span className="sr-only sm:not-sr-only">console</span>
           </NavLink>
-          <nav className="flex items-center gap-4">
+          <nav className="flex min-w-0 items-center gap-3 overflow-x-auto sm:gap-4">
             <NavLink to="/" end className={navClass}>
               projects
             </NavLink>
