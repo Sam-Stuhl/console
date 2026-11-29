@@ -1,0 +1,13 @@
+POST /api/projects/A/secrets/export ->
+QA_MULTI="line1
+line2"
+QA_PEM="-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----"
+QA_QUOTE="say \"hi\""
+
+POST /api/projects/B/secrets/import with that text -> {"added":["QA_MULTI","QA_PEM","QA_QUOTE"],"updated":[],"skipped":["line 2: no '=' found"]}
+QA_PEM: stored '-----BEGIN KEY-----\\nMIIabc\\n-----END KEY-----'
+        after copy '-----BEGIN KEY-----\\\\nMIIabc\\\\n-----END KEY-----'
+QA_QUOTE: stored 'say "hi"'
+          after copy 'say \\"hi\\"'
+QA_MULTI: stored 'line1\nline2'
+          after copy None
