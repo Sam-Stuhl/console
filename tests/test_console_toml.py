@@ -158,6 +158,31 @@ def test_unknown_top_level_key_warns_not_fails():
     assert warnings == ['unknown top-level key "buildpack" ignored']
 
 
+def test_unknown_key_inside_a_section_warns_not_fails():
+    # A typo inside a section would otherwise vanish and leave the default:
+    # a health check on /health instead of the path that was meant.
+    cfg, warnings = parse_console_toml(
+        VALID.replace('[health]\n', '[health]\npaht = "/healthz"\n')
+        + '\n[deploy]\nstrategy = "swap"\nstratgy = "recreate"\n'
+    )
+    assert cfg.health.path == "/health"
+    assert warnings == [
+        'unknown key "paht" in [health] ignored',
+        'unknown key "stratgy" in [deploy] ignored',
+    ]
+
+
+def test_unknown_key_in_a_list_entry_warns_and_aliases_count_as_known():
+    text = (
+        VALID
+        + '\n[[mounts]]\nfrom = "other/data"\ntarget = "/other"\n'
+        + '\n[[shares]]\nname = "photos"\ntarget = "/photos"\nmdoe = "rw"\n'
+    )
+    cfg, warnings = parse_console_toml(text)
+    assert cfg.shares[0].mode == "ro"
+    assert warnings == ['unknown key "mdoe" in [[shares]] entry 1 ignored']
+
+
 # Stateful apps. Volume and app names become host path segments, so every
 # shape that could escape the volume root has to fail here.
 
