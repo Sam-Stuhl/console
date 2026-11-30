@@ -294,7 +294,9 @@ That starts `buildx_buildkit_console-build0`, restart policy `unless-stopped`,
 which is also where the layer cache lives. Every build ends with a prune that
 keeps the cache under 5 GB.
 
-The cap is 3.5 GB of a 6 GB VM (running apps use about 1.2 GB) and
+The cap is 3.5 GB of a 4 GB VM (6 GB until 2026-11-30, shrunk when the mini
+ran out of memory; running apps use about 1.7 to 2.8 GB, so a build that
+really needs the whole cap can now run the VM out of memory) and
 `ops/buildkitd.toml` holds BuildKit to one step at a time. Both came from one
 failure: the cap was 2 GB, BuildKit ran a multi-stage Dockerfile's stages in
 parallel inside it, and two `pnpm install`s on the happy monorepo were killed
