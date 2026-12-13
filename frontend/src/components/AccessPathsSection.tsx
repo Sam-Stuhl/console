@@ -135,13 +135,15 @@ export default function AccessPathsSection({ projectId }: { projectId: string | 
           if (newPath.trim()) setConfirming(newPath)
         }}
       >
-        <label className="flex h-8 items-center rounded-field border border-base-300 bg-base-100 pl-2 font-mono text-xs focus-within:border-base-content/30">
-          <span className="whitespace-nowrap text-muted">{data.hostname}</span>
+        <label className="flex h-8 max-w-full min-w-0 items-center rounded-field border border-base-300 bg-base-100 pl-2 font-mono text-xs focus-within:border-base-content/30">
+          <span className="min-w-0 truncate text-muted" title={data.hostname}>
+            {data.hostname}
+          </span>
           <input
             value={newPath}
             onChange={(e) => setNewPath(e.target.value)}
             placeholder={projectId ? '/api' : '/v1'}
-            className="w-44 bg-transparent pr-2 font-mono text-xs outline-none placeholder:text-faint"
+            className="w-32 min-w-16 shrink bg-transparent sm:w-44 pr-2 font-mono text-xs outline-none placeholder:text-faint"
           />
         </label>
         <button type="submit" className="btn btn-ghost btn-sm font-mono text-muted">
