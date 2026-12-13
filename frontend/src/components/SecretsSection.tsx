@@ -143,7 +143,7 @@ export default function SecretsSection({ projectId }: { projectId: string }) {
           <tbody>
             {secrets.map((s) => (
               <tr key={s.key} className="border-b border-base-300/40 last:border-none">
-                <td className="w-56 py-2 pr-4 align-top">{s.key}</td>
+                <td className="py-2 pr-4 align-top break-all sm:w-56">{s.key}</td>
                 <td className="py-2 pr-4">
                   {editing === s.key ? (
                     <form
@@ -178,7 +178,7 @@ export default function SecretsSection({ projectId }: { projectId: string }) {
                     <span className="text-faint">••••••••</span>
                   )}
                 </td>
-                <td className="w-44 py-2 text-right align-top whitespace-nowrap">
+                <td className="py-2 text-right align-top whitespace-nowrap sm:w-44">
                   {editing !== s.key && (
                     <span className="inline-flex items-center gap-3">
                       {revealed[s.key] !== undefined ? (
