@@ -19,7 +19,7 @@ export default function ContainerDetail() {
     return (
       <div className="rounded-box border border-error/40 px-4 py-3 font-mono text-sm">
         <span className="text-error">container not found </span>
-        <Link to="/" className="text-accent hover:underline">
+        <Link to="/containers" className="text-accent hover:underline">
           back to containers
         </Link>
       </div>
@@ -29,7 +29,7 @@ export default function ContainerDetail() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-5">
-        <Link to="/" className="self-start font-mono text-xs text-muted hover:text-base-content">
+        <Link to="/containers" className="self-start font-mono text-xs text-muted hover:text-base-content">
           &larr; containers
         </Link>
         {c ? (
